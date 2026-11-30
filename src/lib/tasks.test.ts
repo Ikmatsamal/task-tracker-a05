@@ -7,6 +7,7 @@ import {
   filterTasks,
   countActive,
   sortByPriority,
+  type Priority,
   type Task,
 } from './tasks'
 
@@ -43,6 +44,18 @@ describe('createTask', () => {
 
   it('throws on a title of 101 characters', () => {
     expect(() => createTask('a'.repeat(MAX_TITLE_LENGTH + 1))).toThrow()
+  })
+
+  it('throws when the title is not a string', () => {
+    expect(() =>
+      createTask(null as unknown as string),
+    ).toThrow('Task title must be a string')
+  })
+
+  it('throws when the priority is not one of the allowed values', () => {
+    expect(() =>
+      createTask('x', 'urgent<script>' as unknown as Priority),
+    ).toThrow('Task priority must be one of')
   })
 })
 

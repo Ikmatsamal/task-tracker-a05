@@ -1,4 +1,9 @@
-export type Priority = 'low' | 'medium' | 'high'
+export const PRIORITIES = ['low', 'medium', 'high'] as const
+export type Priority = (typeof PRIORITIES)[number]
+
+export function isPriority(value: unknown): value is Priority {
+  return PRIORITIES.includes(value as Priority)
+}
 
 export interface Task {
   id: string
@@ -14,6 +19,12 @@ let idCounter = 0
 export const MAX_TITLE_LENGTH = 100
 
 export function createTask(title: string, priority: Priority = 'medium'): Task {
+  if (typeof title !== 'string') {
+    throw new Error('Task title must be a string')
+  }
+  if (!isPriority(priority)) {
+    throw new Error(`Task priority must be one of: ${PRIORITIES.join(', ')}`)
+  }
   const trimmed = title.trim()
   if (!trimmed) {
     throw new Error('Task title must not be empty')

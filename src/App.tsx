@@ -26,6 +26,7 @@ function App() {
   const [filter, setFilter] = useState<Filter>('all')
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState<Priority>('medium')
+  const [error, setError] = useState('')
 
   const visible = useMemo(
     () => sortByPriority(filterTasks(tasks, filter)),
@@ -36,8 +37,18 @@ function App() {
   function handleAdd(e: React.FormEvent) {
     e.preventDefault()
     const trimmed = title.trim()
-    if (!trimmed) return
-    setTasks((prev) => [createTask(trimmed, priority), ...prev])
+    if (!trimmed) {
+      setError('Title must not be empty')
+      return
+    }
+    try {
+      const task = createTask(trimmed, priority)
+      setTasks((prev) => [task, ...prev])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong')
+      return
+    }
+    setError('')
     setTitle('')
     setPriority('medium')
   }
@@ -58,7 +69,10 @@ function App() {
           placeholder="What needs doing?"
           value={title}
           maxLength={MAX_TITLE_LENGTH}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value)
+            setError('')
+          }}
           aria-label="Task title"
         />
         <select
@@ -71,10 +85,20 @@ function App() {
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
-        <button className="add-button" type="submit" disabled={!title.trim()}>
+        <button className="add-button" type="submit">
           Add
         </button>
       </form>
+      <div className="add-feedback">
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <span className="char-counter">
+          {title.length}/{MAX_TITLE_LENGTH}
+        </span>
+      </div>
 
       <nav className="filters" aria-label="Filter tasks">
         {FILTERS.map((f) => (
